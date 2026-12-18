@@ -115,7 +115,13 @@
       name: function (v) { return v ? '' : 'Please add your name, so we know who the booking is for.'; },
       service: function (v) { return v ? '' : 'Please choose a service.'; },
       car: function (v) { return v ? '' : 'Please add your car’s make and model, for example VW Polo GTI.'; },
-      size: function (v) { return v ? '' : 'Please choose sedan or SUV.'; },
+      year: function (v) {
+        if (!v) return 'Please add the year of your car, for example 2021.';
+        if (!/^\d{4}$/.test(v)) return 'Please write the year as four numbers, for example 2021.';
+        var max = new Date().getFullYear() + 1;
+        return Number(v) < 1900 || Number(v) > max ? 'Please check the year: it should be between 1900 and ' + max + '.' : '';
+      },
+      body: function (v) { return v ? '' : 'Please choose the body type: sedan, coupe, hatchback or SUV.'; },
       day: function (v) {
         if (!v) return 'Please pick a day that suits you.';
         if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return 'Please pick a day from the calendar.';
@@ -160,9 +166,9 @@
         bookStatus.textContent = bad === 1 ? 'Please check the marked detail above.' : 'Please check the ' + bad + ' marked details above.';
         return;
       }
-      var size = value('size') === 'suv' ? 'SUV' : 'sedan';
+      var body = { sedan: 'sedan', coupe: 'coupe', hatchback: 'hatchback', suv: 'SUV' }[value('body')];
       var lines = [
-        'Hi The Vault, I\'d like to book: ' + serviceEl.options[serviceEl.selectedIndex].text + ' for my ' + value('car') + ' (' + size + ').',
+        'Hi The Vault, I\'d like to book: ' + serviceEl.options[serviceEl.selectedIndex].text + ' for my ' + value('year') + ' ' + value('car') + ' (' + body + ').',
         'Preferred day: ' + longDate(value('day')) + ', ' + value('time') + '.',
         'Name: ' + value('name') + '.'
       ];

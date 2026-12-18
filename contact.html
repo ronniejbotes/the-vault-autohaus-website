@@ -116,7 +116,7 @@
     <div class="wrap book__grid">
       <div class="book__intro">
         <h2 class="section-title" id="book-title"><span class="display">Book on WhatsApp</span></h2>
-        <p>Tell us what you'd like done and which day suits you. The button opens WhatsApp with your booking request written out: send it, and we'll reply to confirm.</p>
+        <p>Tell us what you'd like done and which day suits you. The button opens WhatsApp with your booking request written out: send it, and we'll reply to confirm the cost and advise you further.</p>
         <p>We inspect every car before booking, so we can give you a professional recommendation. Then we confirm the price and the date.</p>
         <p>Open <span class="key">Mon to Fri 08:00 to 17:00</span> and <span class="key">Sat 08:00 to 14:00</span>. <strong>By appointment only.</strong></p>
       </div>
@@ -143,16 +143,23 @@
           </div>
           <div class="field" data-field="car">
             <label class="field__label" for="book-car">Car make and model</label>
-            <input class="input" id="book-car" name="car" type="text" autocomplete="off" maxlength="80" placeholder="For example, 2021 VW Polo GTI" required aria-describedby="book-car-err">
+            <input class="input" id="book-car" name="car" type="text" autocomplete="off" maxlength="80" placeholder="For example, VW Polo GTI" required aria-describedby="book-car-err">
             <p class="field__error" id="book-car-err" hidden></p>
           </div>
-          <fieldset class="field" data-field="size" aria-describedby="book-size-err">
-            <legend class="field__label">Sedan or SUV?</legend>
+          <div class="field" data-field="year">
+            <label class="field__label" for="book-year">Year</label>
+            <input class="input" id="book-year" name="year" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" placeholder="For example, 2021" required aria-describedby="book-year-err">
+            <p class="field__error" id="book-year-err" hidden></p>
+          </div>
+          <fieldset class="field" data-field="body" aria-describedby="book-body-err">
+            <legend class="field__label">Body type</legend>
             <div class="choices">
-              <label class="choice"><input type="radio" name="size" value="sedan" required><span>Sedan</span></label>
-              <label class="choice"><input type="radio" name="size" value="suv"><span>SUV</span></label>
+              <label class="choice"><input type="radio" name="body" value="sedan" required><span>Sedan</span></label>
+              <label class="choice"><input type="radio" name="body" value="coupe"><span>Coupe</span></label>
+              <label class="choice"><input type="radio" name="body" value="hatchback"><span>Hatchback</span></label>
+              <label class="choice"><input type="radio" name="body" value="suv"><span>SUV</span></label>
             </div>
-            <p class="field__error" id="book-size-err" hidden></p>
+            <p class="field__error" id="book-body-err" hidden></p>
           </fieldset>
           <div class="field" data-field="day">
             <label class="field__label" for="book-day">Preferred day</label>
@@ -261,6 +268,6 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js" defer></script>
-<script src="assets/js/site.js?v=20261218" defer></script>
+<script src="assets/js/site.js?v=20261218b" defer></script>
 </body>
 </html>
