@@ -409,6 +409,72 @@ button, input { font: inherit; color: inherit; }
 .contact-grid .callout { margin-top: 28px; }
 .contact-grid .facts { margin-top: 18px; }
 
+/* ---------- booking on WhatsApp (contact page, 18 Dec 2026): the form writes the message, WhatsApp sends it.
+   Without JavaScript the form is hidden and a plain "WhatsApp us" link shows instead. ---------- */
+.book__grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 28px clamp(32px, 6vw, 90px); align-items: start; }
+@media (max-width: 860px) { .book__grid { grid-template-columns: 1fr; } }
+.book .section-title { margin-bottom: 14px; }
+.book__intro p { color: #c9ced3; }
+.book__intro .key { white-space: nowrap; }
+.book__form { display: grid; gap: 22px; border: 1px solid var(--seam); border-radius: var(--radius); background: var(--primer); padding: clamp(18px, 3vw, 30px); }
+.no-js .book__form { display: none; }
+.book__nojs { border: 1px solid var(--seam); border-left: 3px solid var(--key); border-radius: var(--radius); background: var(--primer); padding: 22px 24px; }
+.book__nojs p { color: #c9ced3; }
+.field { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.field__label { display: block; padding: 0; font-weight: 700; font-size: 1rem; line-height: 1.4; color: var(--clearcoat); }
+fieldset.field { display: block; min-inline-size: 0; }
+fieldset.field > legend { margin-bottom: 8px; }
+fieldset.field > .field__error { margin-top: 8px; }
+.field__opt { font-weight: 400; color: var(--film-edge); }
+.input { display: block; width: 100%; min-height: 50px; margin: 0; padding: 12px 14px; background: var(--undercoat); border: 1px solid #4a5058; border-radius: var(--radius); font-family: var(--body); font-size: 1rem; line-height: 1.4; color: var(--clearcoat); }
+.input::placeholder { color: #8d949b; }
+.input:hover { border-color: #6a7178; }
+.input:focus { border-color: var(--film-edge); }
+.input:focus-visible { outline: 2px solid var(--tube); outline-offset: 2px; }
+select.input { -webkit-appearance: none; appearance: none; padding-right: 46px; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23dcebf7' stroke-width='2' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; background-size: 18px; }
+input[type="date"].input { -webkit-appearance: none; appearance: none; min-width: 0; }
+input[type="date"].input::-webkit-date-and-time-value { text-align: left; }
+input[type="date"].input::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .8; }
+textarea.input { min-height: 104px; resize: vertical; }
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.choice { position: relative; display: block; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 12px; border: 1px solid #4a5058; border-radius: var(--radius); background: var(--undercoat); font-weight: 600; color: #d5d9dd; text-align: center; transition: border-color .2s, color .2s, background-color .2s; }
+.choice input:hover + span { border-color: #6a7178; color: #fff; }
+.choice input:checked + span { background: var(--clearcoat); border-color: var(--clearcoat); color: var(--undercoat); }
+.choice input:focus-visible + span { outline: 2px solid var(--tube); outline-offset: 3px; }
+.field__error { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.45; color: #ffb4a8; }
+.field__error[hidden] { display: none; }
+.field.is-invalid .input, .field.is-invalid .choice span { border-color: #ffb4a8; }
+.book__send { width: 100%; }
+.book__fine { margin: 0; font-size: 1rem; color: #b9bfc5; }
+.book__status { margin: 0; font-weight: 600; color: var(--clearcoat); }
+.book__status:empty { display: none; }
+.book__status a { color: var(--clearcoat); text-underline-offset: 4px; }
+
+/* ---------- floating WhatsApp chat button (every page). Above the phone dock on phones, bottom right on
+   wide screens. site.js hides it while it would sit over a red button, the booking form or the footer. ---------- */
+.wa-float { position: fixed; z-index: 39; right: calc(14px + env(safe-area-inset-right)); bottom: calc(84px + env(safe-area-inset-bottom));
+  display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--cta); color: #fff; text-decoration: none;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 10px 24px rgba(0, 0, 0, 0.55);
+  transition: opacity .25s, visibility .25s, background-color .2s; }
+.wa-float svg { width: 28px; height: 28px; flex: none; }
+.wa-float:hover { background: var(--cta-hover); }
+.wa-float:focus-visible { outline: 2px solid var(--tube); outline-offset: 3px; border-radius: 50%; }
+.wa-float.is-away { opacity: 0; visibility: hidden; pointer-events: none; }
+.wa-float__label { position: absolute; right: calc(100% + 10px); top: 50%; margin-top: -18px; display: flex; align-items: center; height: 36px; padding: 0 12px; white-space: nowrap;
+  border: 1px solid var(--seam); border-radius: var(--radius); background: var(--primer-2); color: var(--clearcoat); font-weight: 600; font-size: 0.95rem;
+  opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility .2s; }
+@media (hover: hover) { .wa-float:hover .wa-float__label { opacity: 1; visibility: visible; } }
+.wa-float:focus-visible .wa-float__label { opacity: 1; visibility: visible; }
+@media (min-width: 961px) { .wa-float { right: 24px; bottom: 24px; } }
+@media (prefers-reduced-motion: reduce) { .wa-float, .wa-float__label { transition: none; } }
+.no-js .wa-float { display: none; }
+@media print { .wa-float { display: none; } }
+
 /* ---------- footer, phone dock ---------- */
 .foot { border-top: 1px solid var(--seam); padding: 44px 0 120px; color: var(--film-edge); font-size: 1rem; }
 .foot__row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; }

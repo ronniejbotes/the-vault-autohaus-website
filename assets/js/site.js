@@ -70,6 +70,116 @@
   var year = q('#year');
   if (year) year.textContent = String(new Date().getFullYear());
 
+  /* ---------- floating WhatsApp button: hidden while it would sit over a red button, the booking form
+     or the footer (anything marked data-wa-avoid counts too, for example a future cookie notice) ---------- */
+  var fab = q('[data-wa-float]');
+  if (fab) {
+    var avoid = qa('main .btn--cta, .foot, [data-wa-avoid]');
+    var fabQueued = false;
+    var placeFab = function () {
+      fabQueued = false;
+      var r = fab.getBoundingClientRect(), pad = 12, hide = false;
+      if (!r.width) return;
+      for (var i = 0; i < avoid.length && !hide; i++) {
+        var a = avoid[i].getBoundingClientRect();
+        if (a.width && a.height && a.left < r.right + pad && a.right > r.left - pad && a.top < r.bottom + pad && a.bottom > r.top - pad) hide = true;
+      }
+      if (document.activeElement === fab) hide = false;
+      fab.classList.toggle('is-away', hide);
+    };
+    var queueFab = function () { if (!fabQueued) { fabQueued = true; requestAnimationFrame(placeFab); } };
+    window.addEventListener('scroll', queueFab, { passive: true });
+    window.addEventListener('resize', queueFab);
+    window.addEventListener('load', queueFab);
+    queueFab();
+  }
+
+  /* ---------- booking on WhatsApp (contact page): checks the fields, writes a plain message and opens
+     WhatsApp with it, ready to send. The studio replies to confirm; nothing is stored on the site. ---------- */
+  var book = q('#book-form');
+  if (book) {
+    var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    var bookStatus = q('#book-status');
+    var serviceEl = book.elements.service;
+    var two = function (n) { return (n < 10 ? '0' : '') + n; };
+    var today = function () { var d = new Date(); return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); };
+    var longDate = function (iso) {
+      var p = iso.split('-'), d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+      return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+    };
+    /* encodeURIComponent leaves ! ' ( ) * as they are; encode those too */
+    var enc = function (s) { return encodeURIComponent(s).replace(/[!'()*]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); }); };
+    var value = function (name) { var el = book.elements[name]; return el ? String(el.value || '').replace(/\s+/g, ' ').trim() : ''; };
+    var CHECKS = {
+      name: function (v) { return v ? '' : 'Please add your name, so we know who the booking is for.'; },
+      service: function (v) { return v ? '' : 'Please choose a service.'; },
+      car: function (v) { return v ? '' : 'Please add your car’s make and model, for example VW Polo GTI.'; },
+      size: function (v) { return v ? '' : 'Please choose sedan or SUV.'; },
+      day: function (v) {
+        if (!v) return 'Please pick a day that suits you.';
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return 'Please pick a day from the calendar.';
+        return v < today() ? 'That day has passed. Please pick today or a later day.' : '';
+      },
+      time: function (v) { return v ? '' : 'Please choose morning or afternoon.'; }
+    };
+    var showError = function (name, msg) {
+      var wrap = q('[data-field="' + name + '"]', book);
+      if (!wrap) return;
+      var err = q('.field__error', wrap);
+      wrap.classList.toggle('is-invalid', !!msg);
+      err.textContent = msg;
+      err.hidden = !msg;
+      qa('input, select', wrap).forEach(function (el) { if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); });
+    };
+    var check = function (name) { var msg = CHECKS[name](value(name)); showError(name, msg); return msg; };
+
+    book.setAttribute('novalidate', '');
+    book.elements.day.min = today();
+    /* "Book on WhatsApp" links from the service pages pass the service along: contact.html?service=ppf#book */
+    var pre = /[?&]service=([a-z-]+)/.exec(window.location.search);
+    if (pre && q('option[value="' + pre[1] + '"]', serviceEl)) serviceEl.value = pre[1];
+
+    /* once a field has been flagged, its message updates as it is fixed */
+    var recheck = function (e) {
+      var wrap = e.target.closest && e.target.closest('[data-field]');
+      if (wrap && wrap.classList.contains('is-invalid')) check(wrap.getAttribute('data-field'));
+    };
+    book.addEventListener('input', recheck);
+    book.addEventListener('change', recheck);
+
+    book.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var first = null, bad = 0;
+      Object.keys(CHECKS).forEach(function (name) { if (check(name)) { bad++; if (!first) first = name; } });
+      bookStatus.textContent = '';
+      if (first) {
+        var el = book.elements[first];
+        if (!el.tagName) el = el[0]; /* a radio group: focus its first option */
+        el.focus();
+        bookStatus.textContent = bad === 1 ? 'Please check the marked detail above.' : 'Please check the ' + bad + ' marked details above.';
+        return;
+      }
+      var size = value('size') === 'suv' ? 'SUV' : 'sedan';
+      var lines = [
+        'Hi The Vault, I\'d like to book: ' + serviceEl.options[serviceEl.selectedIndex].text + ' for my ' + value('car') + ' (' + size + ').',
+        'Preferred day: ' + longDate(value('day')) + ', ' + value('time') + '.',
+        'Name: ' + value('name') + '.'
+      ];
+      if (value('notes')) lines.push('Notes: ' + value('notes'));
+      var url = 'https://wa.me/27844076980?text=' + enc(lines.join('\n'));
+      /* the fallback link is also what opens WhatsApp, so the two can never differ */
+      var link = document.createElement('a');
+      link.href = url;
+      link.rel = 'noopener';
+      link.textContent = 'send it on WhatsApp';
+      bookStatus.appendChild(document.createTextNode('Opening WhatsApp with your booking request. If it doesn’t open, '));
+      bookStatus.appendChild(link);
+      bookStatus.appendChild(document.createTextNode('.'));
+      link.click();
+    });
+  }
+
   /* ---------- films ---------- */
   var FILMS = (window.VAULT_FILMS || []).map(function (f, i) {
     var film = { id: i, name: f[0], finish: f[1], family: f[2], shadow: f[3], base: f[4], hi: f[5] };

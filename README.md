@@ -10,7 +10,7 @@ Nine pages since the client's feedback of 29 Oct 2026 (it was one long page befo
 - `services.html`: every service with what it includes and its prices, and how a job works.
 - `colour-changer.html`: the colour changer (all 394 films on a car; pick a circle, the car changes, send it on WhatsApp).
 - `faq.html`: the questions, grouped (prices and VAT, booking and timing, PPF, colour PPF, detailing, where). Holds the FAQPage structured data.
-- `contact.html`: WhatsApp, phone, area, hours, social media.
+- `contact.html`: WhatsApp, phone, area, hours, social media, and the booking form (`#book`, Dec 2026): name, service, car, sedan or SUV, preferred day, morning or afternoon and notes; it opens WhatsApp with the booking request written out, and nothing is stored on the site. "Book on WhatsApp" links on the home and service pages lead to it (`contact.html?service=ppf#book` picks the service). Without JavaScript it shows a plain "WhatsApp us" link.
 - `ppf.html`, `colour-ppf.html`, `detailing.html`, `polishing-ceramic-coating.html`: the detail pages for each service (indexed since 29 Oct 2026; keep their URLs).
 - `assets/css/site.css`: all styles. Tokens at the top: `--cta` (the one red for every call-to-action button), `--key` (the one highlight colour for prices, area, hours and the phone number), `--display` (solid heading face, Big Shoulders Display) and `--display-fun` (the stencil cut, used only in the scrolling marquee, as the client asked). Prices are in the body face.
 - `assets/js/site.js`: menu, the colour car, the picker and the light motion (GSAP 3.13 with ScrollTrigger, Lenis smooth scroll, from jsDelivr at pinned versions): studio-light intro on the home hero, film-laying image reveals, the marquee, the pinned showroom and the booking steps. Without the libraries (or with reduced motion) everything shows and nothing moves. The custom cursor, magnetic buttons, counting prices and letter-by-letter titles were taken out on 29 Oct 2026 so the pages read at once.
@@ -19,7 +19,7 @@ Nine pages since the client's feedback of 29 Oct 2026 (it was one long page befo
 - `assets/img/`: logo cut from the client's logo file (its "AUTOHAUS" line removed on 28 Oct 2026, at the client's request), favicon and app icons from its "V", and five illustrative photos (see PLACEHOLDERS.md, item 8).
 - `404.html`, `robots.txt`, `sitemap.xml`, `llms.txt`, `site.webmanifest`.
 
-The pages share one header, footer and phone dock, copied into each file (there is no build step): change all nine when the menu or footer changes.
+The pages share one header, footer, phone dock and floating WhatsApp button (`data-wa-float`), copied into each file (there is no build step): change them all when the menu or footer changes. The floating button hides itself while it would sit over a red button, the booking form, the footer or anything marked `data-wa-avoid`.
 
 ## Before launch
 
