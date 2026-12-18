@@ -454,8 +454,8 @@ textarea.input { min-height: 104px; resize: vertical; }
 .book__status:empty { display: none; }
 .book__status a { color: var(--clearcoat); text-underline-offset: 4px; }
 
-/* ---------- floating WhatsApp chat button (every page). Above the phone dock on phones, bottom right on
-   wide screens. site.js hides it while it would sit over a red button, the booking form or the footer. ---------- */
+/* ---------- floating WhatsApp chat button (every page), wide screens only: on phones (960 px and below) the dock's
+   "WhatsApp for a quote" already is the chat button, so a second one would only crowd it. site.js hides it while it would sit over a red button, the booking form or the footer. ---------- */
 .wa-float { position: fixed; z-index: 39; right: calc(14px + env(safe-area-inset-right)); bottom: calc(84px + env(safe-area-inset-bottom));
   display: inline-flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%;
   background: var(--cta); color: #fff; text-decoration: none;
@@ -471,6 +471,7 @@ textarea.input { min-height: 104px; resize: vertical; }
 @media (hover: hover) { .wa-float:hover .wa-float__label { opacity: 1; visibility: visible; } }
 .wa-float:focus-visible .wa-float__label { opacity: 1; visibility: visible; }
 @media (min-width: 961px) { .wa-float { right: 24px; bottom: 24px; } }
+@media (max-width: 960px) { .wa-float { display: none; } }
 @media (prefers-reduced-motion: reduce) { .wa-float, .wa-float__label { transition: none; } }
 .no-js .wa-float { display: none; }
 @media print { .wa-float { display: none; } }
